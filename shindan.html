@@ -488,12 +488,13 @@ function result(){
   $('rDrink').textContent=T.drink;
   $('toast').textContent='';
   show('sR');scrollTo({top:0});$('btnX').focus({preventScroll:true});
-  const SR={top,T,pct:fl[0],txt:`わたしは「${T.plain}」！ ${CAKES[top].n} 成分${fl[0]}% #ウールーズ #チーズケーキ診断\n${SHARE_URL}`};
+  const SR={top,T,pct:fl[0],txt:`#ウールーズチーズケーキ診断 🍰\n\nわたしは「${T.plain}」\n${CAKES[top].n}でした\n\n${T.catch}\n${T.good}\n\nあなたはどのチーズケーキ？✨\n\n${SHARE_URL}\n\n#ウールーズ`};
   $('btnShare').onclick=()=>openShareCard(SR);
   {const EMO={noir:'🖤',blanc:'🤍',fromage:'🧀',mochi:'🐢',bleue:'💙',patata:'🧡',comte:'🌙',gruyere:'👑'};
-   const tx=`#ウールーズ のチーズケーキ診断🍰\nわたしのタイプは、\n【#${T.plain} ${EMO[top]||''}】\nでした🙌\n\nあなたは何タイプ？\n#チーズケーキ診断`;
-   const u=`https://heureuse-cafe.github.io/cheesecake/share-${top}.html?v=2`;
-   $('btnX').href='https://x.com/intent/post?text='+encodeURIComponent(tx)+'&url='+encodeURIComponent(u);
+   
+   const u=`https://heureuse-cafe.github.io/cheesecake/share-${top}.html?v=3`;
+   const tx=`#ウールーズチーズケーキ診断 🍰\n\nわたしは「${T.plain}」\n${CAKES[top].n}でした ${EMO[top]||''}\n\n${T.catch}\n${T.good}\n\nあなたはどのチーズケーキ？✨\n\n${u}\n\n#ウールーズ`;
+   $('btnX').href='https://x.com/intent/post?text='+encodeURIComponent(tx);
    $('btnX').onclick=()=>track('shindan_share_x',{type:top});}setTimeout(()=>prepShare(SR),600);
   track('shindan_result',{type:top});
 }
