@@ -7,7 +7,9 @@
 <meta name="theme-color" content="#f7f0e5">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-FN1JGCH8JN"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-FN1JGCH8JN');</script>
-<style>[hidden]{display:none!important}html,body{margin:0}</style>
+<style>[hidden]{display:none!important}html,body{margin:0}.zc.secret .cnt{color:#b58a5a}
+.zc.secret{border-style:dashed}
+</style>
 <title>今日のしあわせケーキ</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -453,7 +455,7 @@ body.big-text .rbtns .btn.sub{font-size:15px;padding:11px 22px;min-width:200px}
     <div class="zgrid" id="zgrid"></div>
   </section>
   <p class="fine">※本キャンペーンは予告なく変更・終了する場合があります。<br>ただし、発行済みのクーポンは記載の有効期限までご利用いただけます。</p>
-  <p class="ver" id="ver">ver. 11/19</p>
+  <p class="ver" id="ver">ver. 12/8</p>
 </main>
 
 <div class="ov" id="ov" hidden></div>
@@ -693,6 +695,9 @@ const LOW_FACTOR=0.5; // 当選後3日間の確率(通常の何倍か)
 const SLOT_NAMES={a:'15時まで',b:'15時以降'}; // 0〜15時・15〜24時に1回ずつ
 /* ================================= */
 
+// 季節限定ケーキ(season:true)は、SEASON_ON を true にしたときだけガチャに出る。
+// false のあいだは、図鑑で「シークレット」として表示する(すでに出た人はそのまま見られる)。
+const SEASON_ON=false;
 const POOL=[
   {k:'noir',   r:'N',  w:19, d:'当店一番人気のバスクチーズケーキ。\nスペイン・バスク地方の\n伝統的なレシピをもとに独自にアレンジ。\n香ばしく焼き上げた表面と、\nクリームチーズの濃厚なコク、ふんわり広がる\nバニラの香りが楽しめる贅沢な一品。'},
   {k:'blanc',  r:'N',  w:19, d:'クリームチーズ・サワークリーム・\nマスカルポーネを贅沢に使用。\nふんわりなめらかな口どけと、\nやさしい酸味が織りなすまろやかな味わい。\n軽やかな美味しさが魅力の、\n当店人気No.2のレアチーズケーキ。'},
@@ -701,7 +706,7 @@ const POOL=[
   {k:'bleue',  r:'R',  w:13, d:'ゴルゴンゾーラをふんだんに使用。\nブルーチーズならではの芳醇な香りと\n豊かなコクに、ほどよい甘さと黒胡椒がアクセント。\nお酒との相性も抜群で、ブルーチーズ好きには\nたまらない大人のチーズケーキ。'},
   {k:'comte',  r:'SR', w:7,  d:'フランスで最も親しまれている\nチーズのひとつ「コンテ」を贅沢に使用。\n熟成チーズならではの\n豊かな旨みと香ばしさが広がる、\nコク深い味わいのチーズケーキ。'},
   {k:'gruyere',r:'SR', w:7,  d:'「スイスチーズの女王」と呼ばれる\nグリュイエールチーズを使用。\nナッツのような香ばしさと熟成チーズならではの\n豊かなコクが楽しめる、贅沢なチーズケーキ。'},
-  {k:'patata', r:'SSR',w:3,  d:'じゃがいも×チーズ×焦がしバターを\n組み合わせた季節限定のチーズケーキ。\n口いっぱいに広がる濃厚なバターの風味と、\nじゃがいもの素朴な味わいが魅力。\n素材の美味しさを楽しめる、\n個性豊かなチーズケーキ。'},
+  {k:'patata', r:'SSR',w:3, season:true, d:'じゃがいも×チーズ×焦がしバターを\n組み合わせた季節限定のチーズケーキ。\n口いっぱいに広がる濃厚なバターの風味と、\nじゃがいもの素朴な味わいが魅力。\n素材の美味しさを楽しめる、\n個性豊かなチーズケーキ。'},
 ];
 // 文字拡大で折り返すときに「奥/深い」のような変な所で切れないよう、文節ごとに<wbr>を入れる
 const _seg=(()=>{try{return new Intl.Segmenter('ja',{granularity:'word'});}catch(e){return null;}})();
@@ -774,7 +779,7 @@ function spin(){
   if(type==='N'&&!TEST)S.noirWon=true;
   if(PAUSED)type=null;
   let coupon=null;if(type){let code,n=0;do{code=cpMake(type,Date.now());}while(S.coupons.some(x=>x.code===code)&&++n<50);coupon={code,type,at:Date.now(),test:TEST};S.coupons.unshift(coupon);}
-  const item=pick(POOL),kira=!coupon&&Math.random()<KIRA_RATE;
+  const item=pick(POOL.filter(x=>SEASON_ON||!x.season)),kira=!coupon&&Math.random()<KIRA_RATE;
   const luck=coupon?{k:CP_TYPES[type].fortune,m:[PRIZE_MSG[type]]}:pick(LUCK),msg=luck.m[Math.floor(Math.random()*luck.m.length)],drink=DRINKS[Math.floor(Math.random()*DRINKS.length)];
   const prev=S.col[item.k]||{n:0,kira:0};const isNew=!coupon&&prev.n===0;
   if(!coupon)S.col[item.k]={n:prev.n+1,kira:prev.kira+(kira?1:0)};S.total++;markSpun();save();
@@ -966,17 +971,19 @@ function renderZukan(){
   const g=$('zgrid');g.innerHTML='';let got=0,kira=0;
   POOL.forEach(p=>{
     const c=CAKES[p.k],s=S.col[p.k]||{n:0,kira:0};if(s.n)got++;if(s.kira)kira++;
-    const open=s.n||DEMO; // 見本版は図鑑をぜんぶ見られる
-    const b=document.createElement(open?'button':'div');b.className='zc'+(open?'':' none');
+    const secret=p.season&&!SEASON_ON&&!s.n; // 季節おやすみ中で、まだ出ていない
+    const open=(s.n||DEMO)&&!secret; // 見本版は図鑑をぜんぶ見られる(シークレットはのぞく)
+    const b=document.createElement(open?'button':'div');b.className='zc'+(open?'':' none')+(secret?' secret':'');
     const cv=document.createElement('canvas');cv.width=cv.height=220;
-    b.innerHTML=`<span class="rar" style="color:${open?'#9a6331':'#c4b29c'}">${LBL[p.r]}</span>${s.kira?'<span class="kira">キラ</span>':''}`;
+    b.innerHTML=`<span class="rar" style="color:${open?'#9a6331':'#c4b29c'}">${secret?'シークレット':LBL[p.r]}</span>${s.kira?'<span class="kira">キラ</span>':''}`;
     b.append(cv);
-    b.insertAdjacentHTML('beforeend',`<b>${open?c.n:'？？？'}</b><span class="cnt">${s.n?'×'+s.n:'まだ'}</span>`);
+    b.insertAdjacentHTML('beforeend',`<b>${open?c.n:'？？？'}</b><span class="cnt">${secret?'おたのしみに':s.n?'×'+s.n:'まだ'}</span>`);
     cakeCanvas(cv,p.k,open?{bg:s.kira?'#f1dcb8':'#f6ead7'}:{silhouette:true});
     if(open){b.setAttribute('aria-label',`${c.n} ${s.n}回`);b.onclick=()=>peek(p,s);}
     g.append(b);
   });
-  $('zstat').textContent=`${got}/${POOL.length} しゅるい ・ キラ ${kira}/${POOL.length}`;
+  const all=POOL.filter(p=>SEASON_ON||!p.season||(S.col[p.k]||{}).n).length;
+  $('zstat').textContent=`${got}/${all} しゅるい ・ キラ ${kira}/${all}`+(all<POOL.length?' ・ シークレット ？':'');
 }
 function peek(p,s){
   const ov=$('ov');ov.innerHTML='';const c=CAKES[p.k];
